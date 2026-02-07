@@ -1,9 +1,23 @@
 class DebateManager:
+    """Central controller for the multi-agent debate flow.
+
+    Responsibilities:
+    - Execute deterministic, fixed-order rounds (proposals → rebuttals → final recommendations),
+      calling each agent sequentially to keep execution order explicit and reproducible.
+    - Pass state between rounds by building prompts from accumulated debate context, while each
+      agent maintains its own persona and per-agent conversation history.
+    - Coordinate LLM calls indirectly via `agent.generate_response(...)` under a single
+      orchestrator to control pacing and ordering.
+    - Capture a structured transcript suitable for an audit trail; callers can persist it as
+      YAML/JSON for observability, transparency, and debugging.
+    """
+
     def __init__(self, agents):
         self.agents = agents
         self.full_transcript = []
 
     def conduct_debate(self, user_prompt):
+        # Deterministic orchestration: fixed rounds, sequential agent execution.
         # 1. Initial proposal from each agent
         print("\n--- Initial Proposals ---\n")
         for agent in self.agents:
