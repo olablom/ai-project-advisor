@@ -1,4 +1,4 @@
-# 🤖 AI Project Advisor – Multi-Agent Debate System
+## AI Project Advisor – Multi-Agent Debate System
 
 A CLI tool that simulates a multi-turn debate between specialized AI agents, helping AI/ML students generate, evaluate, and select project ideas through structured argumentation and reflection.
 
@@ -47,6 +47,28 @@ The full transcript will be written to:
 
 * `debate_transcript.yaml`
 * `debate_transcript.json`
+
+## Project Pitch (30 seconds)
+
+This project demonstrates how to build a deterministic, multi-agent AI system where:
+
+- Agents have explicit roles and maintain their own conversation history
+- A central orchestrator controls execution order and state passing
+- LLM calls are treated as components inside a reproducible pipeline
+- Full YAML/JSON transcripts provide observability and auditability
+
+Rather than autonomous black-box agents, the system is designed around
+explicit orchestration, debuggability, and production-minded tradeoffs
+(cost, rate limits, reproducibility).
+
+## Production Next Steps (if extended beyond this demo)
+
+If productized further, the next logical steps would be:
+
+- **Tool calling**: allow agents to invoke external tools/APIs with validated schemas
+- **Output validation**: enforce structured responses (e.g., Pydantic) to reduce hallucinations
+- **Tracing**: add per-agent timing + correlation IDs for performance analysis
+- **Persistence**: store transcripts and runs in a small database instead of flat files
 
 ## 💡 Overview
 
