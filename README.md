@@ -38,6 +38,7 @@ This project was built with real-world constraints in mind:
 
 ```bash
 pip install -r requirements.txt
+echo OPENAI_API_KEY=your-key-here > .env
 python src/main.py
 ```
 
@@ -47,6 +48,14 @@ The full transcript will be written to:
 
 * `debate_transcript.yaml`
 * `debate_transcript.json`
+
+### Low-cost smoke test
+
+Run a single-agent, single-call demo (minimal API usage):
+
+```bash
+CHEAP_MODE=1 python src/main.py
+```
 
 ## Project Pitch (30 seconds)
 
