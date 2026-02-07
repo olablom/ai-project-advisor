@@ -2,6 +2,52 @@
 
 A CLI tool that simulates a multi-turn debate between specialized AI agents, helping AI/ML students generate, evaluate, and select project ideas through structured argumentation and reflection.
 
+## Architecture (at a glance)
+
+```text
+User Prompt
+   ↓
+DebateManager (central orchestrator)
+   ↓
+Agent A / B / C / D (role-based personas)
+   ↓
+LLM Client (provider abstraction)
+   ↓
+Responses
+   ↓
+Transcript Writer (YAML / JSON + metadata)
+```
+
+Key properties:
+
+* Central controller manages execution order and state passing
+* Each agent maintains its own persona and conversation history
+* Full audit trail saved as YAML/JSON for transparency and debugging
+* Designed for deterministic multi-round flows with human-in-the-loop
+
+## Reliability & Observability
+
+This project was built with real-world constraints in mind:
+
+* **Rate limiting & long-running flows** → checkpoint/resume logic during experimentation
+* **Cost control** → reduced agent count after observing diminishing returns beyond 4 agents
+* **Debuggability** → complete debate transcripts (YAML/JSON) act as an audit trail for every run
+* **Deterministic rounds** → explicit orchestration instead of free-running agents
+
+## Run in 60 seconds
+
+```bash
+pip install -r requirements.txt
+python src/main.py
+```
+
+Follow the prompt, enter a project idea, and observe the multi-agent debate in your terminal.
+
+The full transcript will be written to:
+
+* `debate_transcript.yaml`
+* `debate_transcript.json`
+
 ## 💡 Overview
 
 This system models a team of AI personas (agents) with distinct perspectives. Each agent participates in a multi-round debate, presenting proposals, rebuttals, and final recommendations. The full debate transcript is saved for analysis and reflection.
