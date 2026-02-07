@@ -1,15 +1,22 @@
 from core.ai_agent import AIAgent
 from core.debate_manager import DebateManager
+import os
 import yaml
 import json
 
 
 def main():
+    cheap_mode = os.getenv("CHEAP_MODE") == "1"
     # Define agent personas (replace with your own if you want)
     personas = [
         (
             "PortfolioBuilder",
-            "You are PortfolioBuilder – an AI assistant that helps students create project ideas that will look impressive in their GitHub portfolios. You prioritize visual impact, modern frontend/backend tools, and high 'wow'-factor. You don't worry about deadlines or simplicity.",
+            "You are PortfolioBuilder – an AI assistant that helps students create project ideas that will look impressive in their GitHub portfolios. You prioritize visual impact, modern frontend/backend tools, and high 'wow'-factor. You don't worry about deadlines or simplicity."
+            + (
+                " CHEAP_MODE is enabled: Keep every response to ~80 words max (hard limit)."
+                if cheap_mode
+                else ""
+            ),
         ),
         (
             "GradeOptimizer",
@@ -24,11 +31,26 @@ def main():
             "You are RealismExpert – an AI assistant that helps students create project ideas that are realistic, feasible, and deliverable within a limited timeframe. You focus on MVP (Minimum Viable Product), simplicity, and ensuring the project can be completed on time. You don't worry about trendiness or maximum technical depth.",
         ),
     ]
-    agents = [AIAgent(name, persona) for name, persona in personas]
-    debate = DebateManager(agents)
     user_prompt = input("Enter your project idea prompt: ")
-    debate.conduct_debate(user_prompt)
-    transcript = debate.get_transcript()
+
+    if cheap_mode:
+        # CHEAP_MODE: 1 agent, proposal-only, short output for low-cost smoke tests.
+        name, persona = personas[0]  # PortfolioBuilder only
+        agent = AIAgent(name, persona)
+        constrained_prompt = (
+            f"{user_prompt}\n\n"
+            "CHEAP_MODE: Reply with ~80 words max. Provide only your initial proposal."
+        )
+        response = agent.generate_response(constrained_prompt)
+        transcript = [{"agent": agent.name, "turn": "proposal", "content": response}]
+        print("\n--- Initial Proposals ---\n")
+        print(f"{agent.name}:\n{response}\n")
+    else:
+        agents = [AIAgent(name, persona) for name, persona in personas]
+        debate = DebateManager(agents)
+        debate.conduct_debate(user_prompt)
+        transcript = debate.get_transcript()
+
     # Save transcript to YAML and JSON
     with open("debate_transcript.yaml", "w", encoding="utf-8") as f:
         yaml.dump(transcript, f, allow_unicode=True, sort_keys=False)
